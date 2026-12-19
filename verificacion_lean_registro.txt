@@ -1,0 +1,25 @@
+﻿=== VERIFICACION SERIAL LEAN 4.36.0 + MATHLIB — TEOREMA #1370 DE MILO (reduccion_Fermat_generalizado_Frey_SC10) ===
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+--- [1/2] Compilacion de Teorema1370ReduccionTernariaSC10.lean ---
+'MILO.Teorema1370.reduccion_Fermat_generalizado_Frey_SC10' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_1=0
+
+--- [2/2] Compilacion de Teorema1370ReduccionTernariaSC10Verificado.lean ---
+F:\DEMOSTRACION\LOGROS_MATEMATICOS\40_Teorema_1370_Reduccion_Ternaria_SC10\Teorema1370ReduccionTernariaSC10Verificado.lean:102:4: warning: Unused tactic linter: `push_cast` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'MILO.Teorema1370Verificado.reduccion_Fermat_generalizado_Frey_SC10' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema1370Verificado.puente_invariantes_curva_cubica_SC10' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1370Verificado.factorizacion_discriminante_y_coprimalidad_SC10' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema1370Verificado.transformacion_cubica_ell3_SC10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1370Verificado.necesidad_divisibilidad_comun_SC10' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1370Verificado.testigos_invariantes_SC10' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema1370Verificado.teorema_1370_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2=0
+
+LEAN_ACTIVOS: 0

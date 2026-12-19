@@ -1,0 +1,34 @@
+VERIFICACION FINAL LEAN 4.36.0 + MATHLIB
+Teorema #1370 de MILO (reduccion_Fermat_generalizado_Frey_SC10 — Reducción Exacta a Ecuaciones Ternarias (l, l, 2) y (3, 6, 2) en #10 SC)
+Fecha local (Honda, Tolima): 2026-12-18
+
+1. Toolchain y entorno:
+   - Lean: leanprover/lean4:v4.36.0 (x86_64-w64-windows-gnu)
+   - Mathlib: v4.36.0 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+   - Paquete Lake / Manifiesto: Teorema1370ReduccionTernariaSC10
+   - Ejecucion en serie: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+2. Resultados de compilacion:
+   - Teorema1370ReduccionTernariaSC10.lean           -> EXIT_CODE=0 (0 errores, 0 sorry, 0 sorryAx)
+   - Teorema1370ReduccionTernariaSC10Verificado.lean -> EXIT_CODE=0 (0 errores, 0 sorry, 0 sorryAx)
+   - Sin uso de native_decide en ningun modulo.
+
+3. Auditoria de axiomas (#print axioms):
+   - MILO.Teorema1370.reduccion_Fermat_generalizado_Frey_SC10                    : [propext, Quot.sound]
+   - MILO.Teorema1370Verificado.reduccion_Fermat_generalizado_Frey_SC10          : [propext, Quot.sound]
+   - MILO.Teorema1370Verificado.puente_invariantes_curva_cubica_SC10             : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1370Verificado.factorizacion_discriminante_y_coprimalidad_SC10  : [propext, Quot.sound]
+   - MILO.Teorema1370Verificado.transformacion_cubica_ell3_SC10                  : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1370Verificado.necesidad_divisibilidad_comun_SC10               : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1370Verificado.testigos_invariantes_SC10                        : [propext, Quot.sound]
+   - MILO.Teorema1370Verificado.teorema_1370_maestro                             : [propext, Classical.choice, Quot.sound]
+
+4. Verificacion independiente en SymPy (aritmetica exacta):
+   - PRUEBAS/verificar_teorema_1370_sympy.py -> TEOREMA_1370_SYMPY_OK
+   - Comprobadas identidades exactas de c4, c6, Delta, reduccion para l = 3, 5, 7, cuatro ternas
+     numericas de invariantes y el testigo 36682^2 + 29^4 = 5 * 16409^2.
+
+5. Alcance honesto:
+   - Queda certificada incondicionalmente la reduccion exacta del Teorema #1370 y sus cinco motores.
+   - Permanecen abiertos el regimen gcd(kp + 2 ep, b, c) = 1, el cierre global de N3, el problema
+     8/9 positivo, un segundo 7/9 distinto de AB1 y el problema general 9/9 (omega(E) >= 4).

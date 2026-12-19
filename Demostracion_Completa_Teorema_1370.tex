@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{164mm}
+\setlength{\oddsidemargin}{-2.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\textheight}{244mm}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+
+\title{\textbf{Demostración Completa y Autocontenida del Teorema \#1370 de MILO}\\[6pt]
+\large Reducción Exacta a Ecuaciones Ternarias $(\ell, \ell, 2)$ y $(3, 6, 2)$, Puente de Invariantes Cúbicos y Barrera de Divisibilidad Común en \texttt{\#10 SC}}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{Honda, Tolima, 18 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento desarrolla la demostración completa, paso a paso y sin omisiones del \textbf{Teorema~\#1370 del Índice Maestro de MILO} (\texttt{reduccion\_Fermat\_generalizado\_Frey\_SC10}), originado en el módulo \texttt{FORMAL\_N3/ViaC\_FreyModular\_y\_CierreParidadSC10\_8\_103.lean} (líneas 509--549, Sección~8.103), dentro del marco del problema $9/9$ estrictamente positivo ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas mágicas iguales y primitividad) y el análisis del Nivel~3 ($N_3$, centros triprimos $E = p^a q^b r^c$).
+
+\begin{theorem}[Enunciado completo del Teorema \#1370 de MILO]
+Sean $p, q, r, k_p, e_p, b, c, \ell, u, v, w \in \mathbb{N}$ y $b_2, W, C_0 \in \mathbb{Z}$ tales que:
+\[
+k_p + 2 e_p = \ell u, \qquad b = \ell v, \qquad c = \ell w, \qquad W = r^{2c}, \qquad C_0 = p^{k_p + 2 e_p} q^{2b}, \qquad b_2^2 + W^2 = C_0.
+\]
+Al definir $X_0 = p^u q^{2v}$ e $Y_0 = r^{4w}$, se verifican simultáneamente las tres afirmaciones:
+\begin{enumerate}
+  \item $b_2^2 + Y_0^\ell = X_0^\ell$;
+  \item $-64 C_0^2 W^2 = -64 (X_0^2 Y_0)^\ell$;
+  \item si $\ell = 3$, entonces $b_2^2 + (r^{2w})^6 = X_0^3$.
+\end{enumerate}
+\end{theorem}
+
+Junto con el enunciado principal se demuestran íntegramente los cinco motores estructurales certificados en el paquete formal:
+\begin{enumerate}
+  \item \textbf{Motor 1:} derivación algebraica exacta de los invariantes $(c_4, c_6, \Delta)$ de la curva cúbica asociada $E_{\mathrm{SC10}} : Y^2 = X^3 + 2 b_2 X^2 + C_0 X$ y demostración de la cancelación exacta de $b_2$ en $c_4^3 - c_6^2 = 1728 \cdot (-64 C_0^2 W^2)$.
+  \item \textbf{Motor 2:} coprimalidad $\gcd(X_0, Y_0) = 1$ bajo $\gcd(p, r) = \gcd(q, r) = 1$ y descomposición prima explícita $(X_0^2 Y_0)^\ell = p^{2u\ell} q^{4v\ell} r^{4w\ell}$.
+  \item \textbf{Motor 3:} transformación racional exacta $(b_2 / Y_1^3)^2 = (X_0 / Y_1^2)^3 - 1$ sobre $\mathbb{Q}$ cuando $\ell = 3$ y $Y_1 = r^{2w} \ne 0$.
+  \item \textbf{Motor 4:} demostración de necesidad de la hipótesis de divisibilidad común $\ell \mid \gcd(k_p + 2 e_p, b, c)$ mediante el testigo primitivo $36\,682^2 + 29^4 = 5 \cdot 16\,409^2$ con $2 \mid 36\,682$, $29 \nmid 36\,682$ y la prueba elemental $\forall k \in \mathbb{Z},\; k^3 \ne 5$.
+  \item \textbf{Motor 5:} verificación aritmética exacta de cuatro ternas numéricas completas en SymPy y Lean~4, junto con la integración en \texttt{teorema\_1370\_maestro}.
+\end{enumerate}
+
+\paragraph{Delimitación honesta del alcance.}
+Todas las identidades algebraicas, reducciones, pruebas de coprimalidad, testigos numéricos y la barrera de necesidad probados en este documento son incondicionales y están certificados en Lean~4.36.0 + Mathlib sin \texttt{sorry}. El cierre del régimen $\gcd(k_p + 2 e_p, b, c) = 1$, el cierre global de $N_3$, el problema $8/9$ positivo, un segundo $7/9$ distinto de \texttt{AB1} y el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$) permanecen abiertos.
+
+\section*{Paso 1. Reducción exacta de $C_0$ y $W^2$ a potencias $\ell$-ésimas}
+
+Partimos de las definiciones enteras $W = r^{2c}$ y $C_0 = p^{k_p + 2 e_p} q^{2b}$, junto con las hipótesis de divisibilidad común:
+\[
+k_p + 2 e_p = \ell u, \qquad b = \ell v, \qquad c = \ell w.
+\]
+Sustituimos estas tres igualdades en las expresiones de $C_0$ y $W^2$ aplicando exclusivamente las leyes asociativa y conmutativa de la multiplicación en $\mathbb{N}$ y las reglas $(x^m)^n = x^{m n}$, $(x y)^n = x^n y^n$ en $\mathbb{Z}$:
+\begin{align*}
+C_0 &= p^{k_p + 2 e_p} q^{2b} = p^{\ell u} q^{2(\ell v)} = p^{u \ell} q^{(2v)\ell} \\
+&= (p^u)^\ell (q^{2v})^\ell = \bigl(p^u q^{2v}\bigr)^\ell = X_0^\ell.
+\end{align*}
+Para el cuadrado de $W = r^{2c}$:
+\[
+W^2 = \bigl(r^{2c}\bigr)^2 = r^{(2c)\cdot 2} = r^{2(\ell w) \cdot 2} = r^{(4w)\ell} = \bigl(r^{4w}\bigr)^\ell = Y_0^\ell.
+\]
+Reemplazando $C_0 = X_0^\ell$ y $W^2 = Y_0^\ell$ en la relación cuadrática $b_2^2 + W^2 = C_0$, obtenemos de forma inmediata la primera parte del Teorema~\#1370:
+\[
+b_2^2 + Y_0^\ell = X_0^\ell.
+\]
+
+\section*{Paso 2. Factorización $\ell$-ésima del discriminante cúbico y rama $\ell = 3$}
+
+A partir de las igualdades $C_0 = X_0^\ell$ y $W^2 = Y_0^\ell$ establecidas en el Paso~1, calculamos el factor discriminante $-64 C_0^2 W^2$:
+\[
+C_0^2 = (X_0^\ell)^2 = X_0^{\ell \cdot 2} = X_0^{2 \cdot \ell} = (X_0^2)^\ell.
+\]
+En consecuencia:
+\begin{align*}
+-64 C_0^2 W^2 &= -64 (X_0^\ell)^2 Y_0^\ell = -64 (X_0^2)^\ell Y_0^\ell \\
+&= -64 \bigl((X_0^2)^\ell Y_0^\ell\bigr) = -64 \bigl(X_0^2 Y_0\bigr)^\ell.
+\end{align*}
+Esto prueba la segunda parte del Teorema~\#1370.
+
+Ahora supongamos $\ell = 3$. Entonces $C_0 = X_0^3$ y $W^2 = Y_0^3 = (r^{4w})^3$. Como $2w \cdot 6 = 12w = 4w \cdot 3$, se cumple:
+\[
+\bigl(r^{2w}\bigr)^6 = r^{(2w)\cdot 6} = r^{(4w)\cdot 3} = \bigl(r^{4w}\bigr)^3 = W^2.
+\]
+Sustituyendo $W^2 = (r^{2w})^6$ y $C_0 = X_0^3$ en $b_2^2 + W^2 = C_0$ queda demostrada la tercera parte del Teorema~\#1370:
+\[
+b_2^2 + \bigl(r^{2w}\bigr)^6 = X_0^3.
+\]
+
+\section*{Paso 3. Motor 1 — Derivación completa de $(c_4, c_6, \Delta)$ en $E_{\mathrm{SC10}}$}
+
+Asociamos a la ecuación $b_2^2 + W^2 = C_0$ la curva cúbica entera
+\[
+E_{\mathrm{SC10}} : Y^2 = X^3 + 2 b_2 X^2 + C_0 X.
+\]
+En la notación estándar $Y^2 + a_1 X Y + a_3 Y = X^3 + a_2 X^2 + a_4 X + a_6$, tenemos $a_1 = a_3 = a_6 = 0$, $a_2 = 2 b_2$ y $a_4 = C_0$. Los invariantes intermedios valen:
+\[
+b_2' = 4 a_2 = 8 b_2, \qquad b_4' = 2 a_4 = 2 C_0, \qquad b_6' = 0, \qquad b_8' = -a_4^2 = -C_0^2.
+\]
+De aquí se obtienen los invariantes $c_4$ y $c_6$:
+\begin{align*}
+c_4 &= (b_2')^2 - 24 b_4' = 64 b_2^2 - 48 C_0 = 16(4 b_2^2 - 3 C_0), \\
+c_6 &= -(b_2')^3 + 36 b_2' b_4' = -512 b_2^3 + 576 b_2 C_0 = 64 b_2 (9 C_0 - 8 b_2^2).
+\end{align*}
+Usando ahora $b_2^2 = C_0 - W^2$:
+\begin{align*}
+c_4 &= 16\bigl(4(C_0 - W^2) - 3 C_0\bigr) = 16(C_0 - 4 W^2), \\
+c_6 &= 64 b_2\bigl(9 C_0 - 8(C_0 - W^2)\bigr) = 64 b_2(C_0 + 8 W^2).
+\end{align*}
+Elevamos $c_4$ al cubo y $c_6$ al cuadrado reemplazando nuevamente $b_2^2 = C_0 - W^2$:
+\begin{align*}
+c_4^3 &= 16^3 (C_0 - 4 W^2)^3 = 4096 \bigl(C_0^3 - 12 C_0^2 W^2 + 48 C_0 W^4 - 64 W^6\bigr), \\
+c_6^2 &= 64^2 b_2^2 (C_0 + 8 W^2)^2 = 4096 (C_0 - W^2)\bigl(C_0^2 + 16 C_0 W^2 + 64 W^4\bigr) \\
+&= 4096 \bigl(C_0^3 + 15 C_0^2 W^2 + 48 C_0 W^4 - 64 W^6\bigr).
+\end{align*}
+Al restar ambas expresiones, los términos en $C_0^3$, $C_0 W^4$ y $W^6$ se cancelan exactamente:
+\[
+c_4^3 - c_6^2 = 4096 \cdot (-12 - 15) C_0^2 W^2 = 4096 \cdot (-27) C_0^2 W^2 = -110\,592\, C_0^2 W^2.
+\]
+Como $1728 \cdot (-64) = -110\,592$, queda certificada la identidad entera exacta
+\[
+c_4^3 - c_6^2 = 1728 \cdot (-64 C_0^2 W^2),
+\]
+es decir, el discriminante de $E_{\mathrm{SC10}}$ es $\Delta = -64 C_0^2 W^2$, independiente de $b_2$.
+
+\section*{Paso 4. Motor 2 — Coprimalidad de $(X_0, Y_0)$ y descomposición prima de $|\Delta|$}
+
+Supongamos que $\gcd(p, r) = 1$ y $\gcd(q, r) = 1$ (en particular, cuando $p, q, r$ son primos impares distintos). Por las propiedades elementales de coprimalidad con potencias y productos en $\mathbb{N}$:
+\begin{enumerate}
+  \item $\gcd(p, r) = 1 \implies \gcd(p^u, r^{4w}) = 1$;
+  \item $\gcd(q, r) = 1 \implies \gcd(q^{2v}, r^{4w}) = 1$;
+  \item combinando ambas, $\gcd(p^u q^{2v}, r^{4w}) = 1$, esto es, $\gcd(X_0, Y_0) = 1$.
+\end{enumerate}
+Además, el factor de potencia $\ell$-ésima en el discriminante se desarrolla explícitamente como:
+\begin{align*}
+(X_0^2 Y_0)^\ell &= \bigl((p^u q^{2v})^2 r^{4w}\bigr)^\ell = \bigl(p^{2u} q^{4v} r^{4w}\bigr)^\ell \\
+&= p^{2 u \ell}\, q^{4 v \ell}\, r^{4 w \ell}.
+\end{align*}
+Así, la valuación de $|\Delta| = 2^6 \cdot p^{2 u \ell} q^{4 v \ell} r^{4 w \ell}$ en cada uno de los tres primos impares $p, q, r$ es un múltiplo exacto de $\ell$: $v_p(\Delta) = 2 u \ell$, $v_q(\Delta) = 4 v \ell$ y $v_r(\Delta) = 4 w \ell$.
+
+\section*{Paso 5. Motor 3 — Transformación racional a $V^2 = U^3 - 1$ para $\ell = 3$}
+
+En el caso $\ell = 3$, el Paso~2 entrega $b_2^2 + Y_1^6 = X_0^3$ con $Y_1 = r^{2w}$. Si $Y_1 \ne 0$ en $\mathbb{Q}$, entonces $Y_1^6 \ne 0$. Definimos los números racionales
+\[
+U = \frac{X_0}{Y_1^2}, \qquad V = \frac{b_2}{Y_1^3}.
+\]
+Calculamos $U^3 - 1$ y $V^2$ directamente:
+\[
+U^3 - 1 = \frac{X_0^3}{(Y_1^2)^3} - 1 = \frac{X_0^3}{Y_1^6} - 1 = \frac{X_0^3 - Y_1^6}{Y_1^6} = \frac{b_2^2}{Y_1^6} = \left(\frac{b_2}{Y_1^3}\right)^2 = V^2.
+\]
+Por tanto, toda solución de la rama $\ell = 3$ con $r \ne 0$ induce un punto racional $(U, V)$ sobre la curva cúbica $V^2 = U^3 - 1$.
+
+\section*{Paso 6. Motor 4 — Necesidad de la divisibilidad común y barrera cuando $\gcd = 1$}
+
+Verificamos en aritmética exacta el testigo primitivo con $p = 5$, $r = 29$, $c = 1$:
+\begin{align*}
+36\,682^2 &= 1\,345\,569\,124, \\
+29^4 &= 841^2 = 707\,281, \\
+36\,682^2 + 29^4 &= 1\,346\,276\,405 = 5 \cdot 269\,255\,281 = 5 \cdot 16\,409^2.
+\end{align*}
+Además:
+\begin{itemize}
+  \item $36\,682 = 2 \cdot 18\,341$, luego $2 \mid 36\,682$;
+  \item $36\,682 = 29 \cdot 1\,264 + 26$, con resto $26 \ne 0$, luego $29 \nmid 36\,682$;
+  \item para todo $k \in \mathbb{Z}$, $k^3 \ne 5$: en efecto, si $k \le 0$ entonces $k^3 \le 0 < 5$; si $k = 1$ entonces $k^3 = 1 \ne 5$; y si $k \ge 2$ entonces $k^3 \ge 8 > 5$.
+\end{itemize}
+Este testigo demuestra que la ecuación $b_2^2 + r^{4c} = p Z^2$ admite soluciones enteras primitivas no triviales cuando $\gcd(k_p + 2 e_p, b, c) = 1$, confirmando la necesidad estricta de la hipótesis de divisibilidad común $\ell \mid \gcd(k_p + 2 e_p, b, c)$ en el Teorema~\#1370.
+
+\section*{Paso 7. Motor 5 — Testigos aritméticos exactos de $(c_4, c_6, \Delta)$}
+
+Comprobamos explícitamente los tres testigos pitagóricos formalizados en \texttt{testigos\_invariantes\_SC10}:
+\begin{enumerate}
+  \item $(b_2, W, C_0) = (3, 4, 25)$: $3^2 + 4^2 = 25$, $c_4 = 16(25 - 64) = -624$, $c_6 = 192(25 + 128) = 29\,376$, $\Delta = -64 \cdot 625 \cdot 16 = -640\,000$, y $(-624)^3 - 29\,376^2 = -242\,970\,624 - 862\,949\,376 = -1\,105\,920\,000 = 1728 \cdot (-640\,000)$.
+  \item $(b_2, W, C_0) = (5, 12, 169)$: $5^2 + 12^2 = 169$, $c_4 = 16(169 - 576) = -6\,512$, $c_6 = 320(169 + 1\,152) = 422\,720$, $\Delta = -64 \cdot 169^2 \cdot 144 = -263\,218\,176$, y $(-6\,512)^3 - 422\,720^2 = 1728 \cdot (-263\,218\,176)$.
+  \item $(b_2, W, C_0) = (8, 15, 289)$: $8^2 + 15^2 = 289$, $c_4 = 16(289 - 900) = -9\,776$, $c_6 = 512(289 + 1\,800) = 1\,069\,568$, $\Delta = -64 \cdot 289^2 \cdot 225 = -1\,202\,702\,400$, y $(-9\,776)^3 - 1\,069\,568^2 = 1728 \cdot (-1\,202\,702\,400)$.
+\end{enumerate}
+
+\section*{Paso 8. Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete formal del Teorema~\#1370 se compone de dos módulos compilados en serie bajo Lean~4.36.0 + Mathlib (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{EXIT\_CODE = 0}, \texttt{0} errores, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}, \texttt{LEAN\_ACTIVOS: 0}):
+\begin{itemize}
+  \item \texttt{Teorema1370ReduccionTernariaSC10.lean}: extracto puro del Teorema~\#1370 (\texttt{reduccion\_Fermat\_generalizado\_Frey\_SC10}), dependiente únicamente de \texttt{[propext, Quot.sound]}.
+  \item \texttt{Teorema1370ReduccionTernariaSC10Verificado.lean}: certifica los cinco motores estructurales (\texttt{puente\_invariantes\_curva\_cubica\_SC10}, \texttt{factorizacion\_discriminante\_y\_coprimalidad\_SC10}, \texttt{transformacion\_cubica\_ell3\_SC10}, \texttt{necesidad\_divisibilidad\_comun\_SC10}, \texttt{testigos\_invariantes\_SC10}) y \texttt{teorema\_1370\_maestro}, todos con \texttt{\#print axioms} exclusivamente sobre axiomas estándar (\texttt{[propext, Quot.sound]} o \texttt{[propext, Classical.choice, Quot.sound]}).
+\end{itemize}
+
+\paragraph{Cierre honesto de alcance.}
+Esta demostración cierra incondicionalmente la reducción exacta de la rama \texttt{\#10 SC} bajo divisibilidad común $\ell \mid \gcd(k_p + 2 e_p, b, c)$ a las ecuaciones ternarias $(\ell, \ell, 2)$ y $(3, 6, 2)$ y la factorización $\ell$-ésima del discriminante cúbico asociado. Permanecen abiertos el caso $\gcd(k_p + 2 e_p, b, c) = 1$, el cierre global de $N_3$ y el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$).
+
+\end{document}
